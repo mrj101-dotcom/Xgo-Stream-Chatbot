@@ -1,0 +1,142 @@
+[
+  {
+    "platform": "YouTube",
+    "text": "Hello everyone, great stream!",
+    "user": "CoastWalker"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!hello",
+    "user": "WaveRider"
+  },
+  {
+    "platform": "Kick",
+    "text": "!song",
+    "user": "SunnySide"
+  },
+  {
+    "platform": "YouTube",
+    "text": "What are the rules here?",
+    "user": "DemoFan"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!rules",
+    "user": "GarlandFan"
+  },
+  {
+    "platform": "Kick",
+    "text": "!uptime",
+    "user": "BeachBum"
+  },
+  {
+    "platform": "YouTube",
+    "text": "!socials",
+    "user": "NoosaNina"
+  },
+  {
+    "platform": "Twitch",
+    "text": "BUY FOLLOWERS AT FREESCAM DOT COM BUY FOLLOWERS NOW",
+    "user": "SpammySam"
+  },
+  {
+    "platform": "Kick",
+    "text": "Check this out http://example.com/a and http://example.com/b and http://example.com/c",
+    "user": "LinkyLou"
+  },
+  {
+    "platform": "YouTube",
+    "text": "THIS STREAM IS AMAZING I LOVE IT SO MUCH EVERYONE",
+    "user": "CapsKing"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!lurk",
+    "user": "QuietQuinn"
+  },
+  {
+    "platform": "Kick",
+    "text": "!hype",
+    "user": "HypeHolly"
+  },
+  {
+    "platform": "YouTube",
+    "text": "!commands",
+    "user": "CuriousCam"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!clip",
+    "user": "ClipClaire"
+  },
+  {
+    "platform": "Kick",
+    "text": "!quote",
+    "user": "QuoteQuentin"
+  },
+  {
+    "platform": "YouTube",
+    "text": "!weather",
+    "user": "WeatherWendy"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!game",
+    "user": "GameGuru"
+  },
+  {
+    "platform": "Kick",
+    "text": "!poll",
+    "user": "PollPat"
+  },
+  {
+    "platform": "YouTube",
+    "text": "!help",
+    "user": "NewbieNed"
+  },
+  {
+    "platform": "Twitch",
+    "text": "!helo",
+    "user": "TypoTess"
+  },
+  {
+    "platform": "YouTube",
+    "user": "MorningMia",
+    "text": "how are you today?"
+  },
+  {
+    "platform": "Twitch",
+    "user": "StreamSue",
+    "text": "when do you stream?"
+  },
+  {
+    "platform": "Kick",
+    "user": "GratefulGus",
+    "text": "thanks for the stream, love it!"
+  },
+  {
+    "platform": "Twitch",
+    "user": "HypeHarry",
+    "text": "lets gooo this is amazing"
+  },
+  {
+    "platform": "YouTube",
+    "user": "SadSam",
+    "text": "feeling really sad today, had a bad day"
+  },
+  {
+    "platform": "Twitch",
+    "user": "StressedSue",
+    "text": "so stressed and overwhelmed with work"
+  },
+  {
+    "platform": "Kick",
+    "user": "FrustratedFred",
+    "text": "so frustrated with everything today"
+  },
+  {
+    "platform": "YouTube",
+    "user": "HappyHolly",
+    "text": "so happy today, got great news!"
+  }
+]
