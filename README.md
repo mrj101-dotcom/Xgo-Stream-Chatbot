@@ -1,6 +1,6 @@
-# Garland Stream Chatbot — YouTube / Twitch / Kick
+# Xgo Stream Chatbot — YouTube / Twitch / Kick
 
-**Price: US$49 one-off — By Joel Garland — Garland AI**
+**Price: US$49 one-off — By Joel Garland — Xgo AI**
 
 A simple stream-chat bot starter for YouTube, Twitch and Kick.
 Demo only — no real streaming account is needed to try it.
@@ -52,7 +52,10 @@ Demo only — no real streaming account is needed to try it.
 
 ## Set it up on Twitch
 
-Full step-by-step guide: **`TWITCH_SETUP.md`**.
+**Going live for real, step by step: [`TWITCH_LIVE.md`](TWITCH_LIVE.md)**
+— with a tick-off checklist in
+[`TWITCH_LIVE_CHECKLIST.md`](TWITCH_LIVE_CHECKLIST.md).
+Full technical reference: **`TWITCH_SETUP.md`**.
 
 Short version:
 
@@ -115,7 +118,7 @@ Twitch can change its chat rules at any time.
 ## Try it — example output
 
 ```
-Garland Stream Chatbot — SIMULATED demo data only.
+Xgo Stream Chatbot — SIMULATED demo data only.
 [Twitch] WaveRider: !hello
   [GarlandBot] Hello! Welcome to the stream — I'm GarlandBot, the demo bot.
 [Twitch] SpammySam: BUY FOLLOWERS AT FREESCAM DOT COM ...
@@ -186,6 +189,19 @@ Notes for a real connection:
 - Keep a human moderator in charge. Automated moderation makes
   mistakes — review flagged messages by hand before acting.
 
+## Gemini — optional AI replies (your own key)
+
+This product is Gemini-ready — see `API.md` for the correct Google Gemini API.
+
+- **What Gemini can do:** multimodal text, image, audio and video understanding, 1,048,576-token context, and fast replies with `gemini-3.8-flash`. With your own key wired in, the bot could write free-form replies to chat — greetings, questions, hype and shoutouts — instead of picking from the canned list, while the moderation flags and cooldown stay as they are.
+
+- **Gemini 3 models (Dec 2026):** default `gemini-3.8-flash` — 1,048,576 token context, 64,000 token output, multimodal text/image/audio/video input, $0.75/$3.75 per 1M tokens intro, rising to $1.50/$7.50 after 31 Dec 2026. Pro option `gemini-3-pro` — $1.25/$5.00 per 1M tokens, 2M context for paid customers. Gemini 3 Flash Preview — $0.50/$3.00, 1M context.
+
+No Gemini 5 exists as of Dec 2026 — latest is Gemini 3.8 Flash / Gemini 3 Pro. Updated Dec 2026.
+
+- **What you need:** your own Gemini API key from Google AI Studio, set as `GEMINI_API_KEY` (or in `config.json` under `gemini`: model `gemini-3.8-flash`, endpoint `https://generativelanguage.googleapis.com/v1beta`). No key is included.
+- **Honest limits:** this product does not beat Gemini on raw capability, model size or scale — Gemini is Google's large model; this is a small, simple starter template. The demo still runs offline with canned replies until you wire the API in yourself, and Gemini use is billed by Google under your own account. What it honestly offers instead: an offline demo, a one-off price with no subscription, and a kit made to help people.
+
 ## Honest limits
 
 - Demo / educational only.
@@ -215,3 +231,48 @@ Notes for a real connection:
   The cooldown is set by `command_cooldown_seconds` in the config
   (default 5). Replies are still instant — there are no artificial
   delays anywhere.
+
+## What's new in v1.3.2 (Dec 2026)
+
+- Gemini upgraded to Gemini 3: default model `gemini-3.8-flash` (1,048,576 token context, 64,000 token output, multimodal text/image/audio/video), pro option `gemini-3-pro`. No Gemini 5 exists as of Dec 2026. Prices and honest limits unchanged.
+
+## What's new in v1.3.1
+
+- Gemini API readiness: the correct Google Gemini API is documented (`API.md`), with an empty `gemini` block in `config.example.json` — model `gemini-3.8-flash`, endpoint `https://generativelanguage.googleapis.com/v1beta`. Bring your own key from Google AI Studio; no key is included.
+- Honest limits updated: this product does not claim to beat Gemini on raw capability, model size or scale.
+- Price unchanged: US$49 one-off.
+
+## Future-proofing (v1.3.2 — Dec 2026)
+
+- **Version:** 1.3.2. Python tools print it with `--version`; HTML products carry it in this README and in a comment at the top of the file.
+- **New in v1.3.0:** `--demo` now works from any folder (sample chat is resolved next to the file); `config.json` next to the file is found from any folder; realistic output wording; honest limits stay in this README.
+- **How to run it:** python3 chatbot.py --demo (offline) or python3 chatbot.py --interactive. Run the demo first after any change — if the demo works, the product works.
+- **How to update it:** Edit the files in this folder, re-run the demo / checks above, then re-zip the folder. Keep the price and the honest limits in this README the same unless you deliberately change them.
+- **If a platform changes its API:** If Twitch / YouTube / Kick change their chat APIs: update the matching *_setup.py (twitch_setup.py for Twitch) and TWITCH_SETUP.md, keep your token in an environment variable, never in code, and re-run --dry-run. The demo and interactive modes need no account and keep working even if a platform changes.
+- **No API keys included:** No key, token, password or account is included in this product. Any live connection needs the buyer's own key/token, kept in an environment variable or in their own config file — never in the code, and never shared.
+- **What stays working:** The offline demo needs nothing from the internet and no account, so it keeps working even if a platform, a model provider or a browser changes. That is the part to re-test first.
+
+## Own mind — how it replies to chat
+
+Joel asked for this bot to have its own mind, so it responds to other
+chatting — not just `!commands`.
+
+- **Normal chat:** It replies to greetings ("hi", "hello", "hey"), questions ("how are you", "what game is this", "when do you stream", "what are the rules"), hype ("let's go", "gg", "wow", "great stream") and thank-yous — not just commands.
+- **Empathy / feelings:** It looks for simple words, not real feelings, and gives a warm, canned, supportive reply: sad / down / lonely, stressed / anxious / overwhelmed, frustrated / angry, and happy / excited / good news. If a message sounds like someone is in distress, it answers gently, says plainly it is only a demo bot, and suggests talking to a trusted person or a professional support service. It never gives medical advice.
+- **Community:** It welcomes new chatters, and `!shoutout` / `!raid` send a link to another streamer's channel.
+- **Instant:** Replies are instant in the demo — no delays.
+- **Sounds human:** Replies are varied and natural — contractions, short sentences, different wording each time — like chatting with a real person. But it is canned human-style replies, not a real human: the bot picks from a short list of pre-written replies.
+
+**Honest note:** This is canned human-style replies, not a real mind,
+not real feelings, and not a real human. The bot does not understand feelings, does not feel anything,
+and is not a counsellor, therapist or crisis service. The persona is
+written down in `PERSONALITY.md` so a buyer can read it and edit the
+replies in plain text. Demo only — it does not read a real live chat
+until the buyer connects it with their own account and key, following
+that platform's rules.
+
+## New: !clip saves a demo clip note
+
+`!clip` saves a demo clip note for the current stream (in memory and in `clips.txt` next to `chatbot.py`), and `!clips` lists the clips saved this session. No real clip is made and no platform API is called — a real connected bot would call the platform's clip API instead.
+
+**API-ready — works offline as a demo now, connect your own API key to go live.** See `API.md` for the correct API, endpoint, and what you need to supply. No keys are included.

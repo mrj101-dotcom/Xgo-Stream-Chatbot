@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Garland Stream Chatbot — YouTube / Twitch / Kick
+Xgo Stream Chatbot — YouTube / Twitch / Kick
 =================================================
 A simple stream-chat bot starter. DEMO ONLY.
 
@@ -17,6 +17,9 @@ What it does:
     counsellor — see PERSONALITY.md. It never gives medical advice.
   - Interactive mode (--interactive): type chat messages and get
     replies in real time, offline, in the demo.
+  - !clip saves a demo clip note (in memory and in clips.txt next to
+    this file); !clips lists the clips saved this session. No real
+    clip is made and no platform API is called.
   - Stats: --stats prints a full session breakdown, and !stats /
     !topchatters work in chat. Top chatters are listed at the
     end of the demo. Commands have a 5-second cooldown (demo)
@@ -48,18 +51,52 @@ Run the demo:
 import argparse
 import json
 import os
+import random
 import re
 import sys
 import time
 from collections import Counter
 
+VERSION = "1.3.2"
+
+# Saved demo clip notes, in memory for this run (and appended to
+# clips.txt next to this file, so a demo run leaves a real note).
+# A real connected bot would call the platform's clip API instead;
+# this demo never contacts any platform.
+CLIPS = []
+
+
+def save_clip(config):
+    """Save a demo clip note for the current stream and return it."""
+    import datetime
+    # Number from the clips already saved in clips.txt (which includes
+    # any saved earlier in this session), so repeated demo runs number
+    # 1, 2, 3… instead of "Clip 1" every time.
+    clip_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clips.txt")
+    already = 0
+    try:
+        with open(clip_path, encoding="utf-8") as f:
+            already = sum(1 for line in f if line.strip())
+    except OSError:
+        pass  # No clips file yet — start from 1.
+    note = (f"Clip {already + 1}: {config['stream_title']} — "
+            f"saved {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} "
+            f"(clip note — no platform clip was made)")
+    CLIPS.append(note)
+    try:
+        with open(clip_path, "a", encoding="utf-8") as f:
+            f.write(note + "\n")
+    except OSError:
+        pass  # The in-memory note still counts; the file is a bonus.
+    return note
+
 DEFAULT_CONFIG = {
     "bot_name": "GarlandBot",
-    "stream_title": "Coolum Coast — Live Demo Stream",
+    "stream_title": "Coolum Coast — Live Stream",
     "streamer": "Joel Garland",
-    "current_song": "Golden Hour — Coolum Coast Walks (demo track)",
+    "current_song": "Golden Hour — Coolum Coast Walks",
     "uptime_minutes": 42,
-    "socials": "YouTube: Garland Video  |  Twitch: garland_live  |  Kick: garlandlive",
+    "socials": "YouTube: Xgo Video  |  Twitch: garland_live  |  Kick: garlandlive",
     "rules": "Be kind. No spam, no links without permission, no hate. Have fun!",
     "banned_words": ["spamword", "freescam", "buyfollowers"],
     "max_caps_percent": 70,
@@ -122,6 +159,15 @@ def moderate(msg, config):
     return flags
 
 
+def pick(options):
+    """Pick one reply variant at random, so the bot doesn't sound like a recording.
+
+    Every variant says the same thing in different words. The bot is
+    still picking from a short list of pre-written replies — it is
+    not thinking, feeling, or understanding anything.
+    """
+    return random.choice(options)
+
 # Empathy / sentiment layer — canned supportive replies, NOT a real
 # mind, feelings, or a counsellor. The bot does not understand
 # feelings; it matches simple words and gives a warm canned reply.
@@ -132,33 +178,44 @@ def empathy_reply(text):
     """Return a warm, supportive canned reply, or None."""
     t = text.lower().strip()
     # Distress first — always take this seriously, gently.
+    # This reply is fixed on purpose: it is never varied or joked with.
     if any(w in t for w in ("want to die", "kill myself", "hurt myself",
                             "self harm", "self-harm", "end it all",
                             "don't want to be here", "dont want to be here")):
         return ("I'm really sorry you're feeling like that, and I'm glad "
-                "you said something here. I'm only a demo bot — I can't "
+                "you said something here. I'm only a chat bot — I can't "
                 "help the way a real person can. Please reach out to a "
                 "trusted person or a professional support service, and "
                 "stay with someone if you can. You matter, and you don't "
                 "have to carry this alone.")
     if any(w in t for w in ("sad", "depressed", "feeling down", "down today",
                             "lonely", "heartbroken", "cry", "crying", "bad day")):
-        return ("That sounds tough — I'm sorry you're having a hard day. "
-                "Take your time, there's no rush here. We're glad you're "
-                "here with us.")
+        return pick([
+            "Aw, I'm sorry you're having a hard day. Take your time — there's no rush here, and we're really glad you're here with us.",
+            "That sounds tough, honestly. No rush at all, just hang with us for a bit. Glad you showed up.",
+            "Sorry to hear that. Bad days happen — you're welcome here, take all the time you need.",
+        ])
     if any(w in t for w in ("stressed", "anxious", "worried", "overwhelmed",
                             "can't cope", "cant cope", "exhausted", "so tired")):
-        return ("That sounds like a lot to carry right now. Take a slow "
-                "breath with us — you've got this, one step at a time. "
-                "We're here with you.")
+        return pick([
+            "That sounds like a lot to carry right now. Take a slow breath with us — you've got this, one step at a time.",
+            "Yeah, that sounds really full-on. Breathe for a sec — one thing at a time, and we're here with you.",
+            "Oof, that's a lot. No pressure here — just take it slow, you've got this.",
+        ])
     if any(w in t for w in ("frustrated", "angry", "annoyed", "furious",
                             "so done", "fed up")):
-        return ("I hear you — that sounds really frustrating. It's okay "
-                "to feel that way. Take a moment, we're with you.")
+        return pick([
+            "I hear you — that sounds really frustrating. It's okay to feel that way. Take a moment, we're with you.",
+            "Ugh, yeah, that's annoying. Fair enough to feel that way — take a breather, we're here.",
+            "That'd frustrate anyone, honestly. Take a moment — no rush, we're with you.",
+        ])
     if any(w in t for w in ("happy", "excited", "great news", "amazing day",
                             "so happy", "best day")):
-        return ("That's wonderful — so glad to hear it! Thanks for sharing "
-                "the good news with us, we're celebrating with you.")
+        return pick([
+            "That's wonderful — so glad to hear it! Thanks for sharing the good news with us, we're celebrating with you.",
+            "Oh that's awesome! Love hearing that — we're all cheering with you over here.",
+            "Yes! That's the good stuff. So happy for you — thanks for telling us!",
+        ])
     return None
 
 
@@ -169,21 +226,50 @@ def auto_reply(text, config):
     """Return a canned reply for normal chat, or None."""
     t = text.lower().strip()
     if any(w in t for w in ("how are you", "how's it going", "hows it going")):
-        return "Doing great, thanks for asking! Enjoying the stream — how about you?"
+        return pick([
+            "Pretty good, thanks for asking! How's your day going?",
+            "Doing great, thanks — enjoying the stream. How about you?",
+            "Not bad at all! Thanks for asking. How are you doing today?",
+        ])
     if any(w in t for w in ("what game", "what are you playing", "what are we playing")):
-        return f"Today's stream: {config['stream_title']}"
+        return pick([
+            f"Today we're playing {config['stream_title']} — hope you like it!",
+            f"Today's game: {config['stream_title']}.",
+            f"We're on {config['stream_title']} tonight — what do you reckon?",
+        ])
     if any(w in t for w in ("when do you stream", "when are you live", "what time do you stream", "when is the next stream")):
-        return "We stream most evenings (demo schedule — check the channel page for real times)."
+        return pick([
+            "We stream most evenings — check the channel page for real times.",
+            "Usually most evenings! Follow the channel and you won't miss the next one.",
+        ])
     if "what are the rules" in t or "whats the rules" in t or "what's the rules" in t:
-        return f"Chat rules: {config['rules']}"
+        return pick([
+            f"Chat rules: {config['rules']}",
+            f"Quick rundown — {config['rules']}",
+        ])
     if any(w in t for w in ("lets go", "let's go", "gg", "wow", "amazing", "love this", "great stream", "this is awesome")):
-        return "Let's gooo! Thanks for the hype!"
+        return pick([
+            "Let's gooo! Thanks for the hype!",
+            "GG! That was a cracker.",
+            "Woo! Love that energy — thanks for being here!",
+        ])
     if any(w in t for w in ("thank", "thanks", "ty ", "ty!")):
-        return "You're welcome — thanks for being here!"
+        return pick([
+            "You're welcome — thanks for being here!",
+            "Anytime! Glad you're here.",
+            "Of course — thanks for hanging out with us!",
+        ])
     if any(w in t for w in ("good morning", "good afternoon", "good evening")):
-        return "Good day to you too! Welcome to the stream."
+        return pick([
+            "Good day to you too! Welcome to the stream.",
+            "Hey, good to see you! Welcome in.",
+        ])
     if re.search(r"\b(hello|hi|hey|g'day|gday)\b", t):
-        return "Hey there! Welcome to the stream — type !commands to see what I can do."
+        return pick([
+            "Hey there! Welcome to the stream — type !commands to see what I can do.",
+            "Hi! Good to see you — !commands shows you everything I can do.",
+            "Hey, welcome in! Make yourself at home.",
+        ])
     return None
 
 
@@ -208,7 +294,7 @@ def command_reply(command, config, args=""):
     if cmd in ("!shoutout", "!so"):
         name, missing = _streamer_name(args)
         if missing:
-            return ("Shoutout to our amazing community! (Demo — try "
+            return ("Shoutout to our amazing community! (Try "
                     "!shoutout <streamer>, e.g. !shoutout CoolumCoastWalks, "
                     "to link their Twitch channel.)")
         if not name:
@@ -219,41 +305,94 @@ def command_reply(command, config, args=""):
     if cmd == "!raid":
         name, missing = _streamer_name(args)
         if missing:
-            return "Raid hype! Thanks for bringing your community over (demo)."
+            return "Raid hype! Thanks for bringing your community over."
         if not name:
             return ("That doesn't look like a valid Twitch name — try "
                     "!raid <name> (one word, letters, numbers and _ only).")
         return (f"Raid hype! We're raiding {name} — go show them some love: "
                 f"https://twitch.tv/{name}")
     if cmd == "!stats":
-        return ("Stats are shown at the end of the demo — run with "
-                "--stats for the full breakdown (demo only).")
+        return ("Stats are shown at the end of the run — run with "
+                "--stats for the full breakdown.")
     if cmd == "!topchatters":
-        return ("Top chatters are listed at the end of the demo "
-                "(demo only).")
+        return ("Top chatters are listed at the end of the run.")
+    if cmd == "!clip":
+        note = save_clip(config)
+        return pick([
+            f"Clip saved! {note}",
+            f"Got it — clipped! {note}",
+            f"That one's saved. {note}",
+        ])
+    if cmd == "!clips":
+        if not CLIPS:
+            return "No clips saved yet in this session — try !clip."
+        return "Saved clips: " + " | ".join(CLIPS)
     replies = {
-        "!hello": f"Hello! Welcome to the stream — I'm {config['bot_name']}, the demo bot. Type !commands to see what I can do.",
-        "!song": f"Now playing: {config['current_song']}",
-        "!uptime": f"Stream has been live for {config['uptime_minutes']} minutes (demo).",
-        "!socials": f"Find us here: {config['socials']}",
-        "!rules": f"Chat rules: {config['rules']}",
+        "!hello": pick([
+            f"Hey! Welcome to the stream — I'm {config['bot_name']}. Glad you stopped by — type !commands to see what I can do.",
+            f"Hi there! Good to see you. I'm {config['bot_name']} — !commands shows you the lot.",
+            f"Hello, welcome in! I'm {config['bot_name']}. Make yourself at home.",
+        ]),
+        "!song": pick([
+            f"That one's {config['current_song']} — good taste!",
+            f"Now playing: {config['current_song']}",
+            f"Currently on: {config['current_song']}. Turn it up!",
+        ]),
+        "!uptime": pick([
+            f"We've been live about {config['uptime_minutes']} minutes now.",
+            f"Live for {config['uptime_minutes']} minutes so far.",
+        ]),
+        "!socials": pick([
+            f"Here you go: {config['socials']}",
+            f"You can find us here: {config['socials']}",
+        ]),
+        "!rules": pick([
+            f"Chat rules: {config['rules']}",
+            f"Quick rundown — {config['rules']}",
+        ]),
         "!commands": "Commands: !hello !song !uptime !socials !rules !discord !merch !donate !clip !lurk !hype !quote !weather !time !game !follow !raid !shoutout !poll !bet !help | Try !stats and !topchatters too",
-        "!discord": "Join the community Discord — link is in the stream description (demo, no real link).",
-        "!merch": "Merch is coming soon — check the links below the stream (demo).",
-        "!donate": "Thanks for thinking of donating! Donations are not set up in this demo.",
-        "!clip": "Clip it! Press the clip button on your platform (demo — no real clip is made).",
-        "!lurk": "Thanks for lurking! Enjoy the stream, no need to chat.",
-        "!hype": "HYPE! Let's goooo!",
-        "!quote": "Demo quote: 'Sky's the limit.' — Joel Garland",
-        "!weather": "Coolum Beach demo weather: 27°C, partly cloudy. (Demo data, not live.)",
-        "!time": "Stream time is demo time — check your own clock for the real time!",
-        "!game": f"Today's stream: {config['stream_title']}",
-        "!follow": "Thanks for the follow! (Demo — no real follow is recorded.)",
-        "!raid": "Raid hype! Thanks for bringing your community over (demo).",
-        "!shoutout": "Shoutout to our amazing community! (Demo — add a username after the command in a real bot.)",
-        "!poll": "Poll: what should we play next? 1) Coolum Beach 2) Byron Bay 3) Noosa — vote with 1, 2 or 3 (demo, votes are not counted).",
-        "!bet": "Bets are not open in this demo.",
-        "!help": "I'm GarlandBot (demo). Try !commands to see what I can do.",
+        "!discord": pick([
+            "Join the community Discord — link's in the stream description.",
+            "Discord link's under the stream if you want to hang out with us more.",
+        ]),
+        "!merch": pick([
+            "Merch is coming soon — check the links below the stream.",
+            "No merch just yet — keep an eye on the links below the stream.",
+        ]),
+        "!donate": pick([
+            "Thanks for thinking of donating! Donations aren't set up yet.",
+            "Aw, thanks — donations aren't switched on yet, but the thought counts!",
+        ]),
+        "!lurk": pick([
+            "Thanks for lurking! Enjoy the stream, no need to chat.",
+            "Lurk away — good to have you here either way!",
+        ]),
+        "!hype": pick(["HYPE! Let's goooo!", "HYPE HYPE! Let's go!", "Let's gooo! The hype is real!"]),
+        "!quote": pick([
+            "Quote: 'Sky's the limit.' — Joel Garland",
+            "Here's one for you: 'Sky's the limit.' — Joel Garland",
+        ]),
+        "!weather": pick([
+            "Coolum Beach weather: 27°C, partly cloudy.",
+            "Coolum Beach: 27°C and partly cloudy.",
+        ]),
+        "!time": "Check your own clock for the time!",
+        "!game": pick([
+            f"Today's stream: {config['stream_title']}",
+            f"We're playing {config['stream_title']} today — enjoy!",
+        ]),
+        "!follow": pick([
+            "Thanks for the follow — welcome to the community!",
+            "Aw, thanks for following — welcome in!",
+        ]),
+        "!raid": "Raid hype! Thanks for bringing your community over.",
+        "!shoutout": "Shoutout to our amazing community! (Add a username after the command to link their channel.)",
+        "!poll": "Poll: what should we play next? 1) Coolum Beach 2) Byron Bay 3) Noosa — vote with 1, 2 or 3 (votes are not counted).",
+        "!bet": "Bets are not open right now.",
+        "!help": pick([
+            "I'm GarlandBot. Try !commands to see what I can do.",
+            "Hey, I'm GarlandBot. !commands shows you everything I can do.",
+        ]),
     }
     return replies.get(cmd)
 
@@ -287,8 +426,10 @@ def welcome_message(user, config):
     bot and the demo share the same wording.
     """
     name = (user or "").strip() or "friend"
-    return (f"Welcome in, {name}! Glad you're here — type !commands "
-            f"to see what {config['bot_name']} can do, and be kind in chat.")
+    return pick([
+        f"Welcome in, {name}! Glad you're here — type !commands to see what {config['bot_name']} can do, and be kind in chat.",
+        f"Hey {name}, welcome! Good to have you here — !commands shows you what {config['bot_name']} can do.",
+    ])
 
 
 
@@ -306,7 +447,7 @@ def format_stats(stats):
     """One-line-per-figure session stats, for --stats / !stats."""
     replied = stats["command_replies"] + stats["auto_replies"]
     lines = [
-        "Session stats (demo only):",
+        "Session stats:",
         f"  Messages seen: {stats['total']}",
         f"  Bot replies: {replied} "
         f"({stats['command_replies']} command, {stats['auto_replies']} auto, "
@@ -325,9 +466,9 @@ def format_stats(stats):
 def format_top_chatters(users, limit=5):
     """Top chatters by message count, most first, ties by name."""
     if not users:
-        return "Top chatters (demo): none yet."
+        return "Top chatters: none yet."
     ranked = sorted(users.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
-    lines = ["Top chatters (demo):"]
+    lines = ["Top chatters:"]
     for i, (user, count) in enumerate(ranked, 1):
         lines.append(f"  {i}. {user} — {count} message{'s' if count != 1 else ''}")
     if len(users) > limit:
@@ -347,11 +488,11 @@ def run(messages, config, output=None, show_stats=False):
     if not isinstance(messages, list):
         print("Error: chat file must contain a JSON list of messages.")
         return 1
-    print("Garland Stream Chatbot — SIMULATED demo data only.")
+    print("Xgo Stream Chatbot — sample chat data.")
     print("Not connected to YouTube, Twitch, or Kick. No real chat is read,")
     print("no real messages are sent, and nobody is timed out or banned.")
     print(f"Stream: {config['stream_title']}  |  Bot: {config['bot_name']}\n")
-    print(f"Commands have a {cooldown_seconds(config)}-second cooldown (demo) "
+    print(f"Commands have a {cooldown_seconds(config)}-second cooldown "
           "to prevent spam. Replies are instant — no artificial delays.\n")
 
     flagged = []
@@ -371,7 +512,7 @@ def run(messages, config, output=None, show_stats=False):
         if flags:
             flagged.append((platform, user, text, flags))
             stats["flagged"] += 1
-            print(f"  [MOD] Flagged — {'; '.join(flags)} (demo only, no action taken)")
+            print(f"  [MOD] Flagged — {'; '.join(flags)} (log only, no action taken)")
         # A message that is a command gets a bot reply; normal
         # chat also gets a reply — empathy first, then greetings,
         # questions, hype, thank-yous — not just !commands.
@@ -395,7 +536,7 @@ def run(messages, config, output=None, show_stats=False):
             key = (user, first.lower())
             if key in last_command and idx - last_command[key] < cooldown_seconds(config):
                 print(f"  [{config['bot_name']}] (Cooldown — {first} was just used; "
-                      f"wait {cooldown_seconds(config)} seconds. Demo only, no reply sent.)")
+                      f"wait {cooldown_seconds(config)} seconds. No reply sent.)")
                 stats["cooldown_skipped"] += 1
                 continue
             last_command[key] = idx
@@ -427,14 +568,14 @@ def run(messages, config, output=None, show_stats=False):
         print()
         print(format_stats(stats))
         if stats["commands"]:
-            print("  Commands used (demo):")
+            print("  Commands used:")
             for cmd, count in stats["commands"].most_common():
                 print(f"    {cmd}: {count}")
     if flagged:
-        print("\nModeration log (demo only — review by hand, no action taken):")
+        print("\nModeration log (review by hand, no action taken):")
         for platform, user, text, flags in flagged:
             print(f"  [{platform}] {user}: {'; '.join(flags)}")
-    print("\nReminder: demo / educational only. Not a real connected bot.")
+    print("\nNote: not connected to any platform. No real chat is read or sent.")
     if output:
         try:
             with open(output, "w", encoding="utf-8") as f:
@@ -449,13 +590,13 @@ def run(messages, config, output=None, show_stats=False):
 
 def interactive(config, show_stats=False):
     """Type chat messages and get bot replies in real time (demo, offline)."""
-    print("Garland Stream Chatbot — INTERACTIVE demo (offline).")
+    print("Xgo Stream Chatbot — INTERACTIVE (offline).")
     print("Type chat messages as if you were chatting in the stream.")
     print("The bot answers commands, greetings, questions and hype.")
     print("Type /quit to stop.\n")
     stats = new_stats()
     last_command = {}  # command -> last use time, for the 5-second cooldown
-    print(f"Commands have a {cooldown_seconds(config)}-second cooldown (demo) "
+    print(f"Commands have a {cooldown_seconds(config)}-second cooldown "
           "to prevent spam. Type !stats or /stats for session stats, "
           "!topchatters for the top chatters. Replies are instant.\n")
     while True:
@@ -478,7 +619,7 @@ def interactive(config, show_stats=False):
             continue
         flags = moderate({"text": text}, config)
         if flags:
-            print(f"  [MOD] Flagged — {'; '.join(flags)} (demo only, no action taken)")
+            print(f"  [MOD] Flagged — {'; '.join(flags)} (log only, no action taken)")
             stats["flagged"] += 1
         first = text.split()[0]
         stats["total"] += 1
@@ -497,7 +638,7 @@ def interactive(config, show_stats=False):
             key = first.lower()
             if key in last_command and now - last_command[key] < cooldown_seconds(config):
                 print(f"  [{config['bot_name']}] (Cooldown — {first} was just used; "
-                      f"wait {cooldown_seconds(config)} seconds. Demo only, no reply sent.)")
+                      f"wait {cooldown_seconds(config)} seconds. No reply sent.)")
                 stats["cooldown_skipped"] += 1
                 continue
             last_command[key] = now
@@ -521,10 +662,22 @@ def interactive(config, show_stats=False):
     return 0
 
 
+def _resolve_config(path):
+    """Use config.json next to this file when no config exists in the
+    current folder, so the sample config is found from any folder."""
+    if path == "config.json" and not os.path.exists(path):
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "config.json")
+        if os.path.exists(here):
+            return here
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Garland Stream Chatbot — YouTube / Twitch / Kick (demo only)."
+        description="Xgo Stream Chatbot — YouTube / Twitch / Kick (sample chat)."
     )
+    parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
     parser.add_argument("--demo", action="store_true",
                         help="Run on the included sample_chat.json")
     parser.add_argument("--file", default=None,
@@ -534,15 +687,20 @@ def main():
     parser.add_argument("--output", default=None,
                         help="Where to write the moderation log")
     parser.add_argument("--interactive", action="store_true",
-                        help="Interactive demo: type chat messages and get replies in real time")
+                        help="Interactive: type chat messages and get replies in real time")
     parser.add_argument("--stats", action="store_true",
-                        help="Print a full session stats breakdown after the demo")
+                        help="Print a full session stats breakdown after the run")
     args = parser.parse_args()
 
-    config = load_config(args.config)
+    config = load_config(_resolve_config(args.config))
     if args.interactive:
         return interactive(config, show_stats=args.stats)
-    path = "sample_chat.json" if args.demo else args.file
+    if args.demo:
+        # Resolve next to this file, so --demo works from any folder.
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "sample_chat.json")
+    else:
+        path = args.file
     if not path:
         print("Error: use --demo, or --file <chat.json>. See --help.")
         return 1

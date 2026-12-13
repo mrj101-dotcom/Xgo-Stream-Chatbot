@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Garland Stream Chatbot — Twitch setup (live Twitch IRC)
+Xgo Stream Chatbot — Twitch setup (live Twitch IRC)
 =======================================================
-Connects the Garland Stream Chatbot to a real Twitch channel,
+Connects the Xgo Stream Chatbot to a real Twitch channel,
 using the SAME reply logic as the demo (chatbot.py: get_reply).
 
 What it does:
@@ -51,6 +51,8 @@ import socket
 import sys
 
 import chatbot
+
+VERSION = "1.3.2"
 
 TWITCH_IRC_HOST = "irc.chat.twitch.tv"
 TWITCH_IRC_PORT = 6667
@@ -125,7 +127,7 @@ def send_privmsg(sock, channel, text):
 
 def dry_run(settings, config, welcome=True):
     """Print what the bot WOULD do, without connecting to Twitch."""
-    print("Garland Stream Chatbot — Twitch DRY RUN (no connection).")
+    print("Xgo Stream Chatbot — Twitch DRY RUN (no connection).")
     print("Nothing is sent to Twitch. No token is printed.\n")
     print(f"  Bot:     {settings['bot_name'] or '(not set)'}")
     print(f"  Channel: #{settings['channel'] or '(not set)'}")
@@ -166,7 +168,7 @@ def live(settings, config, welcome=True):
     token = settings["token"]
     bot_name = settings["bot_name"]
     channel = settings["channel"]
-    print(f"Garland Stream Chatbot — connecting to Twitch as {bot_name}, "
+    print(f"Xgo Stream Chatbot — connecting to Twitch as {bot_name}, "
           f"joining #{channel} ...")
     print("Press Ctrl+C to stop. The token is never printed or logged.")
     try:
@@ -228,7 +230,8 @@ def live(settings, config, welcome=True):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Garland Stream Chatbot — connect to a real Twitch channel.")
+        description="Xgo Stream Chatbot — connect to a real Twitch channel.")
+    parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
     parser.add_argument("--dry-run", action="store_true",
                         help="Check setup and show example replies, without connecting")
     parser.add_argument("--no-welcome", action="store_true",
@@ -237,7 +240,7 @@ def main():
                         help="Optional JSON config file (default: config.json if present)")
     args = parser.parse_args()
 
-    config = chatbot.load_config(args.config)
+    config = chatbot.load_config(chatbot._resolve_config(args.config))
     settings, errors = check_env()
     if args.dry_run:
         if errors:

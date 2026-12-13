@@ -1,4 +1,4 @@
-# Streamer Friends — Garland Stream Chatbot
+# Streamer Friends — Xgo Stream Chatbot
 
 **Demo list only — these are made-up streamer names, not real
 people.** Use them to try `!shoutout` and `!raid` in the demo.

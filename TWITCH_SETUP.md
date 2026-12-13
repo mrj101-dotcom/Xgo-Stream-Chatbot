@@ -1,6 +1,6 @@
-# Twitch Setup — Garland Stream Chatbot
+# Twitch Setup — Xgo Stream Chatbot
 
-**Price: US$49 one-off — part of the Garland Stream Chatbot pack**
+**Price: US$49 one-off — part of the Xgo Stream Chatbot pack**
 
 How to set the bot up on your own Twitch channel, step by step.
 No Twitch account or token is included — you supply your own.

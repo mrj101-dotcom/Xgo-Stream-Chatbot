@@ -15,7 +15,8 @@ command to the platform's own chat API (see README.md).
 | `!discord` | Points to the community Discord (demo, no real link). |
 | `!merch` | Says merch is coming soon (demo). |
 | `!donate` | Says donations are not set up in this demo. |
-| `!clip` | Tells the chatter how to clip (demo — no real clip is made). |
+| `!clip` | Saves a demo clip note for the current stream (in memory + `clips.txt`); no real clip is made, no platform API is called. |
+| `!clips` | Lists the demo clip notes saved this session. |
 | `!lurk` | Thanks a lurker — no need to chat. |
 | `!hype` | Prints a hype message. |
 | `!quote` | Prints a demo quote: "Sky's the limit." — Joel Garland |

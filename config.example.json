@@ -1,1 +1,36 @@
-{"banned_words":["spamword","freescam","buyfollowers"],"bot_name":"GarlandBot","command_cooldown_seconds":5,"current_song":"Golden Hour — Coolum Coast Walks (demo track)","max_caps_percent":70,"rules":"Be kind. No spam, no links without permission, no hate. Have fun!","socials":"YouTube: Garland Video  |  Twitch: garland_live  |  Kick: garlandlive","stream_title":"Coolum Coast — Live Demo Stream","streamer":"Joel Garland","uptime_minutes":42}
+{
+  "api": {
+    "discord_api_base_url": "https://discord.com/api/v10",
+    "discord_bot_token": "",
+    "twitch_bot_name": "",
+    "twitch_channel": "",
+    "twitch_client_id": "",
+    "twitch_helix_base_url": "https://api.twitch.tv/helix",
+    "twitch_irc_url": "wss://irc-ws.chat.twitch.tv:443",
+    "twitch_oauth_token": "",
+    "youtube_api_key": "",
+    "youtube_data_api_base_url": "https://www.googleapis.com/youtube/v3",
+    "youtube_oauth_token": ""
+  },
+  "banned_words": [
+    "spamword",
+    "freescam",
+    "buyfollowers"
+  ],
+  "bot_name": "GarlandBot",
+  "command_cooldown_seconds": 5,
+  "current_song": "Golden Hour \u2014 Coolum Coast Walks",
+  "gemini": {
+    "api_key": "",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-3.8-flash",
+    "pro_model": "gemini-3-pro"
+  },
+  "max_caps_percent": 70,
+  "rules": "Be kind. No spam, no links without permission, no hate. Have fun!",
+  "socials": "YouTube: Xgo Video  |  Twitch: garland_live  |  Kick: garlandlive",
+  "stream_title": "Coolum Coast \u2014 Live Stream",
+  "streamer": "Joel Garland",
+  "uptime_minutes": 42,
+  "version": "1.3.2"
+}

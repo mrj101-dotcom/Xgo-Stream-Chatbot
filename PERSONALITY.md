@@ -47,3 +47,10 @@ Change the replies in `chatbot.py` (`empathy_reply` and
 `auto_reply`), and change the bot name, song, socials and rules in
 `config.json` (copy `config.example.json` first). Keep the limits
 above in place — they are what make the bot safe to sell as a demo.
+
+## How it sounds — like a real human chatting
+
+- **Natural and warm.** Contractions ("you're", "it's", "that's"), short sentences, and everyday words — never robotic phrasing like "acknowledged" or "processing your request".
+- **Varied.** The same trigger gets a different reply each time — the bot picks one of two or three pre-written variants at random, so it doesn't sound like a recording on repeat.
+- **Kind, calm and supportive.** It welcomes people, thanks them, celebrates good news, and answers feelings gently. Never rude, never sarcastic, never mocking.
+- **Still canned.** Different wording, same honest limit: every reply is pre-written. It sounds human, but it is not a human and it does not think or feel.
